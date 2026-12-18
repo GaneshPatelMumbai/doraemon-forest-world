@@ -1,0 +1,20 @@
+{
+  "name": "doraemon-forest-world",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D Open-World Forest Exploration & Gadget Survival Game starring Doraemon",
+  "type": "module",
+  "scripts": {
+    "generate-assets": "python tools/build_glb_assets.py",
+    "deploy:github": "python tools/github_deploy.py",
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

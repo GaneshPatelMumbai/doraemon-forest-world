@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doraemon: 3D Forest Odyssey — Open-World Gadget Survival</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Aim Reticle -->
+  <div id="reticle" class="hidden">
+    <div class="reticle-ring"></div>
+    <div class="reticle-dot"></div>
+  </div>
+
+  <!-- Floating Damage / Pickup Layer -->
+  <div id="floating-labels"></div>
+
+  <!-- Top HUD -->
+  <header id="hud-top" class="hidden">
+    <!-- Top-Left: Character Vitals -->
+    <div class="vitals-card glass-panel">
+      <div class="avatar-badge" title="Explorer Doraemon">
+        <div class="avatar-bell"></div>
+        <span>DORA</span>
+      </div>
+      <div class="bars-wrap">
+        <div class="bar-row">
+          <span class="bar-label">HP</span>
+          <div class="bar-track">
+            <div id="hp-fill" class="bar-fill hp-color" style="width: 100%"></div>
+          </div>
+          <span id="hp-text" class="bar-val">100/100</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">4D EN</span>
+          <div class="bar-track">
+            <div id="en-fill" class="bar-fill en-color" style="width: 100%"></div>
+          </div>
+          <span id="en-text" class="bar-val">100/100</span>
+        </div>
+        <div class="sub-stats">
+          <span class="pill dorayaki-pill" title="Press R to eat a Dorayaki (+45 HP, +50 Energy)">
+            🥞 Dorayaki: <strong id="dorayaki-count">3</strong> <kbd>R</kbd>
+          </span>
+          <span class="pill flight-pill" id="flight-status-pill">
+            🚁 Walk Mode <kbd>F</kbd>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Center: Quest & Biome Banner -->
+    <div class="quest-panel glass-panel">
+      <div id="biome-name" class="biome-tag">🌲 Sanctuary Glade</div>
+      <div id="quest-title" class="quest-text">Recover Lost 22nd-Century Time Crystals: <strong id="crystal-count">0 / 6</strong></div>
+      <div id="boss-bar-wrap" class="boss-bar-wrap hidden">
+        <div class="boss-title">⚠️ ANCIENT TITAN GOLEM AWAKENED</div>
+        <div class="bar-track boss-track">
+          <div id="boss-hp-fill" class="bar-fill boss-color" style="width: 100%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Right: Radar Minimap & World Controls -->
+    <div class="minimap-card glass-panel">
+      <canvas id="minimap" width="150" height="150"></canvas>
+      <div class="minimap-footer">
+        <span id="time-label">☀️ Day</span>
+        <span><kbd>T</kbd> Time · <kbd>M</kbd> Audio</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Context Interaction Prompt -->
+  <div id="interact-prompt" class="interact-prompt hidden">
+    Press <kbd>E</kbd> to Warp through <strong>Anywhere Door</strong>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="toast-banner hidden"></div>
+
+  <!-- Bottom HUD: 4D Pocket Gadget Hotbar -->
+  <footer id="hud-bottom" class="hidden">
+    <div class="gadget-hotbar glass-panel">
+      <div class="gadget-slot active" data-slot="1" id="slot-1">
+        <kbd>1</kbd>
+        <div class="gadget-icon">💨</div>
+        <div class="gadget-name">Air Cannon</div>
+        <div class="gadget-desc">LMB Blast</div>
+      </div>
+      <div class="gadget-slot" data-slot="2" id="slot-2">
+        <kbd>2</kbd>
+        <div class="gadget-icon">🔦</div>
+        <div class="gadget-name">Small Light</div>
+        <div class="gadget-desc">Hold LMB / RMB</div>
+      </div>
+      <div class="gadget-slot" data-slot="3" id="slot-3">
+        <kbd>3 / Q</kbd>
+        <div class="gadget-icon">🛡️</div>
+        <div class="gadget-name">Barrier Ball</div>
+        <div class="gadget-desc">360° Pulse Shield</div>
+      </div>
+      <div class="gadget-slot" data-slot="4" id="slot-copter">
+        <kbd>F</kbd>
+        <div class="gadget-icon">🚁</div>
+        <div class="gadget-name">Take-Copter</div>
+        <div class="gadget-desc">3D Sky Flight</div>
+      </div>
+    </div>
+    <div class="controls-hint">
+      <span><kbd>WASD</kbd> Move</span>
+      <span><kbd>Shift</kbd> Sprint / Dive</span>
+      <span><kbd>Space</kbd> Jump / Fly Up</span>
+      <span><kbd>Mouse</kbd> Aim &amp; Shoot</span>
+      <span><kbd>R</kbd> Eat Dorayaki</span>
+      <span><kbd>E</kbd> Anywhere Door</span>
+    </div>
+  </footer>
+
+  <!-- Start / Pause / Victory Overlay -->
+  <section id="overlay-screen" class="overlay-screen">
+    <div class="hero-modal glass-panel">
+      <div class="badge-row">
+        <span class="tech-badge">glTF 2.0 3D Assets Loaded</span>
+        <span class="tech-badge">Three.js WebGL Engine</span>
+      </div>
+      <h1>DORAEMON<span>3D FOREST ODYSSEY</span></h1>
+      <p class="subtitle" id="overlay-subtitle">
+        Explore an expansive 3D open-world forest imported via glTF 2.0 models! Soar above the canopy with the
+        <strong>Take-Copter</strong>, shrink giant monsters &amp; boulders with the <strong>Small Light</strong>,
+        blast rogue beasts with the <strong>Air Cannon</strong>, and warp across biomes via <strong>Anywhere Doors</strong>!
+      </p>
+
+      <div class="feature-grid">
+        <div class="feat-item">
+          <strong>💨 Air Cannon &amp; Small Light</strong>
+          <span>Shrink ferocious Shadow Boars, Forest Golems &amp; Mecha-Wasps with <kbd>2</kbd> / <kbd>RMB</kbd>, then launch them with compressed-air shockwaves!</span>
+        </div>
+        <div class="feat-item">
+          <strong>🚁 Take-Copter 3D Flight</strong>
+          <span>Press <kbd>F</kbd> (or double-tap <kbd>Space</kbd>) anytime to deploy Doraemon's head propeller and fly freely over rivers, shrines, and treetops.</span>
+        </div>
+        <div class="feat-item">
+          <strong>🚪 Anywhere Doors &amp; Dorayaki</strong>
+          <span>Step through glowing pink Anywhere Doors (<kbd>E</kbd>) to warp across 4 biomes, and snack on Dorayaki (<kbd>R</kbd>) to restore HP &amp; 4D Energy.</span>
+        </div>
+      </div>
+
+      <div id="loading-bar-container" class="loading-wrap">
+        <div class="loading-label" id="loading-status">Importing 3D glTF Forest &amp; Doraemon Rig...</div>
+        <div class="bar-track">
+          <div id="loading-fill" class="bar-fill en-color" style="width: 15%"></div>
+        </div>
+      </div>
+
+      <button id="start-btn" class="primary-btn" disabled>Loading 3D World...</button>
+    </div>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
